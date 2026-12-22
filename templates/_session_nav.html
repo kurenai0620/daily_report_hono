@@ -1,0 +1,6 @@
+<nav class="session-nav">
+  <span>{{ session.login_id }}でログイン中</span>
+  <form method="post" action="{{ url_for('logout') }}">
+    <button type="submit">ログアウト</button>
+  </form>
+</nav>

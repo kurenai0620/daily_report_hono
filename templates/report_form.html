@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ user.user_name }} さんの新規日報登録</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background: #f6f7f9;
+            color: #222;
+        }
+
+        .top-nav {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .top-nav a {
+            color: #0b57d0;
+            text-decoration: none;
+        }
+
+        .top-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 780px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #d8dee4;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .user-summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .user-summary h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .badge {
+            background: #e8eef8;
+            color: #174ea6;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .disabilities {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .chip.primary {
+            border-color: #2563eb;
+            background: #eff6ff;
+            font-weight: bold;
+        }
+
+        .error-box {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .error-box ul {
+            margin: 4px 0 0 18px;
+            padding: 0;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin: 0 0 12px;
+            border-bottom: 1px solid #eef2f6;
+            padding-bottom: 6px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label.lbl {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #334155;
+        }
+
+        .field input[type="date"],
+        .field input[type="time"],
+        .field input[type="number"],
+        .field input[type="text"],
+        .field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .field textarea {
+            min-height: 84px;
+            resize: vertical;
+        }
+
+        .scale-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .scale-option input[type="radio"] {
+            display: none;
+        }
+
+        .scale-option span {
+            display: inline-block;
+            min-width: 34px;
+            text-align: center;
+            padding: 6px 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #f8fafc;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .scale-option input[type="radio"]:checked+span {
+            background: #0b57d0;
+            color: #fff;
+            border-color: #0b57d0;
+            font-weight: bold;
+        }
+
+        .scale-hint {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .btn-submit {
+            background: #0b57d0;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #fff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        {% include "_session_nav.html" %}
+        <div class="top-nav">
+            <a href="{{ url_for('index') }}">← 日報一覧</a>
+            <a href="{{ url_for('user_detail', user_id=user.user_id) }}">← {{ user.user_name }} さんのカード画面へ戻る</a>
+        </div>
+
+        <div class="card">
+            <div class="user-summary">
+                <h1>{{ user.user_name }} さんの新規日報</h1>
+                <span class="badge">障害支援区分：{{ user.support_category_name }}</span>
+            </div>
+            <div class="disabilities">
+                {% for d in user.disabilities %}
+                <span class="chip {{ 'primary' if d.is_primary else '' }}">
+                    {{ '【主】' if d.is_primary else '【副】' }}
+                    {{ d.disability_type_name }}（{{ d.certificate_type }}：{{ d.grade_name }}）
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if errors %}
+        <div class="error-box">
+            <strong>入力内容を確認してください：</strong>
+            <ul>
+                {% for err in errors %}
+                <li>{{ err }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form class="card" method="post" action="{{ url_for('new_report', user_id=user.user_id) }}">
+            <div class="section-title">記録日時</div>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="lbl" for="report_date">報告日</label>
+                    <input type="date" id="report_date" name="report_date" value="{{ form.report_date }}" required>
+                </div>
+                <div class="field">
+                    <label class="lbl" for="recorded_time">記録時刻</label>
+                    <input type="time" id="recorded_time" name="recorded_time" value="{{ form.recorded_time }}">
+                </div>
+            </div>
+
+            <div class="section-title">バイタル（未測定は空欄可）</div>
+            <div class="grid-3">
+                <div class="field">
+                    <label class="lbl" for="body_temp_c">体温 (℃)</label>
+                    <input type="number" step="0.1" id="body_temp_c" name="body_temp_c" placeholder="例: 36.5"
+                        value="{{ form.body_temp_c }}">
+                </div>
+                <div class="field">
+                    <label class="lbl" for="bp_systolic">収縮期血圧</label>
+                    <input type="number" id="bp_systolic" name="bp_systolic" placeholder="例: 120"
+                        value="{{ form.bp_systolic }}">
+                </div>
+                <div class="field">
+                    <label class="lbl" for="bp_diastolic">拡張期血圧</label>
+                    <input type="number" id="bp_diastolic" name="bp_diastolic" placeholder="例: 75"
+                        value="{{ form.bp_diastolic }}">
+                </div>
+                <div class="field">
+                    <label class="lbl" for="pulse_bpm">脈拍 (回/分)</label>
+                    <input type="number" id="pulse_bpm" name="pulse_bpm" placeholder="例: 72"
+                        value="{{ form.pulse_bpm }}">
+                </div>
+                <div class="field">
+                    <label class="lbl" for="spo2_pct">SpO2 (%)</label>
+                    <input type="number" id="spo2_pct" name="spo2_pct" placeholder="例: 98" value="{{ form.spo2_pct }}">
+                </div>
+            </div>
+
+            <div class="section-title">体調・気分の申告（5段階）</div>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="lbl">体調（1:不調 〜 5:良好）</label>
+                    <div class="scale-group">
+                        {% for n in range(1, 6) %}
+                        <label class="scale-option">
+                            <input type="radio" name="condition_score" value="{{ n }}" {{ 'checked' if
+                                form.condition_score==(n|string) else '' }}>
+                            <span>{{ n }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div class="scale-hint">1:不調 / 2:やや不調 / 3:普通 / 4:やや良好 / 5:良好</div>
+                </div>
+
+                <div class="field">
+                    <label class="lbl">気分（1:つらい 〜 5:穏やか・良い）</label>
+                    <div class="scale-group">
+                        {% for n in range(1, 6) %}
+                        <label class="scale-option">
+                            <input type="radio" name="mood_score" value="{{ n }}" {{ 'checked' if
+                                form.mood_score==(n|string) else '' }}>
+                            <span>{{ n }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div class="scale-hint">1:つらい / 2:やや沈む / 3:普通 / 4:落ち着く / 5:良い</div>
+                </div>
+            </div>
+
+            <div class="section-title">食事摂取量（0:全残 〜 10:完食）</div>
+            <div class="field">
+                <label class="lbl">主食摂取量（0〜10）</label>
+                <div class="scale-group">
+                    {% for n in range(0, 11) %}
+                    <label class="scale-option">
+                        <input type="radio" name="meal_intake_staple" value="{{ n }}" {{ 'checked' if
+                            form.meal_intake_staple==(n|string) else '' }}>
+                        <span>{{ n }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="lbl">主菜摂取量（0〜10）</label>
+                <div class="scale-group">
+                    {% for n in range(0, 11) %}
+                    <label class="scale-option">
+                        <input type="radio" name="meal_intake_main" value="{{ n }}" {{ 'checked' if
+                            form.meal_intake_main==(n|string) else '' }}>
+                        <span>{{ n }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="scale-hint">0:未摂取 / 5:半分（5割） / 10:完食（10割）</div>
+            </div>
+            <div class="section-title">睡眠（就寝・起床時刻 / 未確認は空欄可）</div>
+            <div class="grid-2">
+                <div class="field">
+                    <label class="lbl" for="bedtime">就寝時刻</label>
+                    <input type="time" id="bedtime" name="bedtime" value="{{ form.bedtime }}">
+                </div>
+                <div class="field">
+                    <label class="lbl" for="wake_up">起床時刻</label>
+                    <input type="time" id="wake_up" name="wake_up" value="{{ form.wake_up }}">
+                </div>
+            </div>
+            <div class="section-title">補足メモ</div>
+            <div class="field">
+                <label class="lbl" for="memo">メモ（任意）</label>
+                <textarea id="memo" name="memo" placeholder="様子や気になった点があれば記入">{{ form.memo }}</textarea>
+            </div>
+
+            <div class="actions">
+                <a class="btn-cancel" href="{{ url_for('user_detail', user_id=user.user_id) }}">キャンセル</a>
+                <button class="btn-submit" type="submit">日報を登録する</button>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>

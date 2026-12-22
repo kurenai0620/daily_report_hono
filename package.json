@@ -1,0 +1,23 @@
+{
+  "name": "daily-report-js",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "init-auth-db": "node scripts/init-auth-db.js",
+    "set-login-password": "node scripts/set-login-password.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.4",
+    "dotenv": "^16.4.7",
+    "hono": "^4.7.4",
+    "nunjucks": "^3.2.4",
+    "pg": "^8.13.3"
+  }
+}

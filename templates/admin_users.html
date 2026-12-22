@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>利用者管理</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+  <style>
+    body { font-family: sans-serif; margin: 20px; background: #f6f7f9; color: #222; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .nav { display: flex; gap: 16px; margin-bottom: 16px; }
+    a { color: #0b57d0; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .card { background: #fff; border: 1px solid #d8dee4; border-radius: 10px; padding: 18px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 10px; text-align: left; }
+    th { background: #f4f4f4; }
+    .actions { display: flex; gap: 12px; align-items: center; }
+    .button { display: inline-block; padding: 8px 12px; border: 0; border-radius: 6px; background: #0b57d0; color: #fff; font-weight: bold; cursor: pointer; }
+    .delete { background: #b42318; }
+    .inline { display: inline; }
+    .message { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; background: #ecfdf3; color: #067647; }
+    .message.error { background: #fef3f2; color: #b42318; }
+    @media (max-width: 650px) {
+      .table-wrap { overflow-x: auto; }
+      th, td { white-space: nowrap; }
+    }
+  </style>
+</head>
+
+<body>
+  {% include "_session_nav.html" %}
+  <main class="container">
+    <nav class="nav">
+      <a href="{{ url_for('index') }}">← 日報一覧</a>
+    </nav>
+    <h1>利用者・障害情報管理</h1>
+    {% if status_message %}
+    <div class="message {{ 'error' if status_type == 'error' else '' }}">{{ status_message }}</div>
+    {% endif %}
+    <section class="card">
+      <p><a class="button" href="{{ url_for('admin_user_new') }}">＋ 利用者を追加</a></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>氏名</th>
+              <th>障害支援区分</th>
+              <th>障害情報</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td>{{ user.user_id }}</td>
+              <td>{{ user.user_name }}</td>
+              <td>{{ user.support_category_name }}</td>
+              <td>{{ user.disability_count }}件</td>
+              <td class="actions">
+                <a href="{{ url_for('admin_user_edit', user_id=user.user_id) }}">編集・障害情報</a>
+                <form class="inline" method="post" action="{{ url_for('admin_user_delete', user_id=user.user_id) }}"
+                  onsubmit="return confirm('この利用者を削除しますか？関連する日報や障害情報がある場合は削除できません。');">
+                  <button class="button delete" type="submit">削除</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">利用者データがありません。</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+
+</html>

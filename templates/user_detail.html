@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>{{ user.user_name }} さんの日報カード</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background: #f6f7f9;
+      color: #222;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: #0b57d0;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .profile-card {
+      background: #fff;
+      border: 1px solid #d8dee4;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .user-title {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #e8eef8;
+      color: #174ea6;
+    }
+
+    .disability-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .disability-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+
+    .disability-chip.primary {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .report-card {
+      background: #fff;
+      border: 1px solid #d8dee4;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #eef2f6;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .metric-label {
+      color: #555;
+      font-size: 11px;
+      display: block;
+    }
+
+    .metric-val {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .memo-box {
+      background: #fffdf5;
+      border-left: 3px solid #eab308;
+      padding: 8px 10px;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+  {% include "_session_nav.html" %}
+  {% if session.login_id == "Admin" %}
+  <a class="back-link" href="{{ url_for('admin_users') }}">利用者・障害情報管理</a>
+  <a class="back-link" href="{{ url_for('index') }}">← 日報一覧に戻る</a>
+  {% endif %}
+
+  <section class="profile-card">
+    <div class="profile-top">
+      <h1 class="user-title">{{ user.user_name }}</h1>
+      <span class="badge">障害支援区分：{{ user.support_category_name }}</span>
+      <a href="{{ url_for('new_report', user_id=user.user_id) }}"
+        style="margin-left:auto; background:#0b57d0; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; font-size:13px; font-weight:bold;">
+        ＋ 新規日報を登録
+      </a>
+    </div>
+    <div class="disability-list">
+      {% for d in user.disabilities %}
+      <div class="disability-chip {{ 'primary' if d.is_primary else '' }}">
+        <strong>{{ '【主】' if d.is_primary else '【副】' }}</strong>
+        {{ d.disability_type_name }}（{{ d.certificate_type }}：{{ d.grade_name }}）
+      </div>
+      {% else %}
+      <div class="disability-chip">障害情報未登録</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card-grid">
+    {% for r in reports %}
+    <article class="report-card">
+      <div class="report-header">
+        <span>報告日：{{ r.report_date }}</span>
+        <span>{{ r.recorded_at }}</span>
+      </div>
+      <div class="metrics">
+        <div class="metric-box">
+          <span class="metric-label">体温</span>
+          <span class="metric-val">
+            {{ r.body_temp_c if r.body_temp_c is not none else "-" }} ℃
+          </span>
+          <span class="metric-label">SpO2</span>
+          <span class="metric-val">
+            {{ r.spo2_pct if r.spo2_pct is not none else "-" }} %
+          </span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">血圧（収縮期 / 拡張期）/ 脈拍</span>
+          <span class="metric-val">
+            {{ r.bp_systolic if r.bp_systolic is not none else "-" }} /
+            {{ r.bp_diastolic if r.bp_diastolic is not none else "-" }}
+            （{{ r.pulse_bpm if r.pulse_bpm is not none else "-" }}）
+          </span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">体調 / 気分（5段階）</span>
+          <span class="metric-val">体調 {{ r.condition_score }} / 気分 {{ r.mood_score }}</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">食事摂取量（主食 / 主菜）</span>
+          <span class="metric-val">主食 {{ r.meal_intake_staple }} / 主菜 {{ r.meal_intake_main }}</span>
+        </div>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">就寝 / 起床</span>
+        <span class="metric-val">
+          {{ r.bedtime_hm if r.bedtime_hm else "-" }} /
+          {{ r.wake_up_hm if r.wake_up_hm else "-" }}
+        </span>
+      </div>
+      {% if r.memo %}
+      <div class="memo-box">{{ r.memo }}</div>
+      {% endif %}
+    </article>
+    {% else %}
+    <p>この利用者の日報データはまだありません。</p>
+    {% endfor %}
+  </section>
+</body>
+
+</html>

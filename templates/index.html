@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>日報一覧</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+
+<body>
+  {% include "_session_nav.html" %}
+  <p><a class="user-link" href="{{ url_for('admin_users') }}">利用者・障害情報管理</a></p>
+  <h1>日報一覧</h1>
+  <h2>日報未登録の利用者</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>氏名</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users_without_reports %}
+      <tr>
+        <td>{{ user.user_name }}</td>
+        <td>
+          <a class="add-report-link" href="{{ url_for('new_report', user_id=user.user_id) }}">日報を追加</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="2">日報未登録の利用者はいません</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>登録済み日報</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>氏名</th>
+        <th>報告日</th>
+        <th>記録日時</th>
+        <th>体温(℃)</th>
+        <th>収縮期血圧</th>
+        <th>拡張期血圧</th>
+        <th>脈拍</th>
+        <th>SpO2(%)</th>
+        <th>体調</th>
+        <th>気分</th>
+        <th>主食</th>
+        <th>主菜</th>
+        <th>就寝</th>
+        <th>起床</th>
+        <th>メモ</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>
+          <a class="user-link" href="{{ url_for('user_detail', user_id=r.user_id) }}">
+            {{ r.user_name }}
+          </a>
+        </td>
+        <td>{{ r.report_date }}</td>
+        <td>{{ r.recorded_at }}</td>
+        <td>{{ r.body_temp_c if r.body_temp_c is not none else "-" }}</td>
+        <td>{{ r.bp_systolic if r.bp_systolic is not none else "-" }}</td>
+        <td>{{ r.bp_diastolic if r.bp_diastolic is not none else "-" }}</td>
+        <td>{{ r.pulse_bpm if r.pulse_bpm is not none else "-" }}</td>
+        <td>{{ r.spo2_pct if r.spo2_pct is not none else "-" }}</td>
+        <td>{{ r.condition_score }}</td>
+        <td>{{ r.mood_score }}</td>
+        <td>{{ r.meal_intake_staple }}</td>
+        <td>{{ r.meal_intake_main }}</td>
+        <td>{{ r.bedtime_hm if r.bedtime_hm else "-" }}</td>
+        <td>{{ r.wake_up_hm if r.wake_up_hm else "-" }}</td>
+        <td>{{ r.memo if r.memo else "" }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="15">データがありません</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+
+</html>

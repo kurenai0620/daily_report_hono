@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ '障害情報編集' if disability else '障害情報追加' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+  <style>
+    body { font-family: sans-serif; margin: 20px; background: #f6f7f9; color: #222; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .nav { margin-bottom: 16px; }
+    a { color: #0b57d0; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .card { background: #fff; border: 1px solid #d8dee4; border-radius: 10px; padding: 18px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; }
+    input[type="number"], select { box-sizing: border-box; width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+    .checkbox { display: flex; gap: 8px; align-items: center; }
+    .button { display: inline-block; padding: 9px 14px; border: 0; border-radius: 6px; background: #0b57d0; color: #fff; font-weight: bold; cursor: pointer; }
+    .secondary { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .error-box { background: #fef3f2; border: 1px solid #fecdca; border-radius: 6px; color: #b42318; padding: 10px 14px; }
+    .actions { display: flex; gap: 12px; align-items: center; }
+  </style>
+</head>
+
+<body>
+  {% include "_session_nav.html" %}
+  <main class="container">
+    <nav class="nav"><a href="{{ url_for('admin_user_edit', user_id=user.user_id) }}">← {{ user.user_name }}さんの編集へ戻る</a></nav>
+    <h1>{{ '障害情報の編集' if disability else '障害情報の追加' }}</h1>
+    {% if status_message %}
+    <p class="error-box" style="{{ 'background:#ecfdf3;border-color:#abefc6;color:#067647;' if status_type == 'success' else '' }}">
+      {{ status_message }}
+    </p>
+    {% endif %}
+    {% if errors %}
+    <div class="error-box">
+      <strong>入力内容を確認してください。</strong>
+      <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    <form class="card" method="post">
+      {% if not disability %}
+      <div class="field">
+        <label for="user_disability_id">障害情報ID</label>
+        <input id="user_disability_id" name="user_disability_id" type="number" min="1"
+          value="{{ form.user_disability_id }}" required>
+      </div>
+      {% else %}
+      <p><strong>障害情報ID：</strong>{{ disability.user_disability_id }}</p>
+      {% endif %}
+      <div class="field">
+        <label for="option">障害種別・等級</label>
+        <select id="option" name="option" required>
+          <option value="">選択してください</option>
+          {% for option in options %}
+          <option value="{{ option.disability_type_id }}:{{ option.grade_id }}"
+            {{ 'selected' if form.option == (option.disability_type_id|string ~ ':' ~ option.grade_id|string) else '' }}>
+            {{ option.type_name }}（{{ option.certificate_type }}）- {{ option.grade_name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field checkbox">
+        <input id="is_primary" name="is_primary" type="checkbox" {{ 'checked' if form.is_primary else '' }}>
+        <label for="is_primary">主たる障害として登録</label>
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">保存</button>
+        <a class="button secondary" href="{{ url_for('admin_user_edit', user_id=user.user_id) }}">キャンセル</a>
+      </div>
+    </form>
+  </main>
+</body>
+
+</html>
